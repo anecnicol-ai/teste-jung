@@ -148,6 +148,13 @@
   :root[data-theme="dark"] .envio.erro{color:#fca5a5}
   :root[data-theme="light"] .envio.erro{color:#c2410c}
 
+  .req{color:var(--accent);font-weight:800}
+  .erro-nome{margin:8px 0 0;font-size:13px;font-weight:600;color:#c2410c}
+  @media (prefers-color-scheme:dark){.erro-nome{color:#fca5a5}}
+  :root[data-theme="dark"] .erro-nome{color:#fca5a5}
+  :root[data-theme="light"] .erro-nome{color:#c2410c}
+  input.invalido{border-color:#c2410c!important;box-shadow:0 0 0 4px rgba(194,65,12,.15)!important}
+
   .hidden{display:none!important}
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -170,8 +177,10 @@
           mais combina com você — sem pensar demais, vá pela primeira reação. Ao final,
           seu tipo de 4 letras aparece na hora, com o temperamento e a leitura de cada eixo.</p>
         <div style="margin:22px 0 8px">
-          <label class="field" for="nome">Seu nome (para a gestão identificar seu resultado)</label>
-          <input type="text" id="nome" placeholder="Ex.: Ana Caroline" autocomplete="name">
+          <label class="field" for="nome">Seu nome <span class="req">*</span></label>
+          <input type="text" id="nome" placeholder="Ex.: Ana Caroline" autocomplete="name" required aria-required="true">
+          <p class="fine" style="margin:6px 0 0">Obrigatório — é como a gestão identifica o seu resultado.</p>
+          <p class="erro-nome hidden" id="erroNome">Escreva seu nome para continuar.</p>
         </div>
         <p class="fine">Leva cerca de 7 minutos. Não existe resposta certa ou errada, nem
           tipo melhor — só jeitos diferentes de funcionar.</p>
@@ -444,8 +453,20 @@
   // eventos
   $("start").addEventListener("click", function(){
     nome = $("nome").value.trim();
+    if(!nome){
+      $("erroNome").classList.remove("hidden");
+      $("nome").classList.add("invalido");
+      $("nome").focus();
+      return;
+    }
+    $("erroNome").classList.add("hidden");
+    $("nome").classList.remove("invalido");
     i=0; ans=new Array(Q.length).fill(null);
     show("quiz"); render();
+  });
+  $("nome").addEventListener("input", function(){
+    $("erroNome").classList.add("hidden");
+    $("nome").classList.remove("invalido");
   });
   $("cA").addEventListener("click", function(){ choose("A"); });
   $("cB").addEventListener("click", function(){ choose("B"); });
