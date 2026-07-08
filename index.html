@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Teste de Tipos Psicologicos de Jung — Attus</title>
+</head>
+<body>
+<style>
+  :root{
+    --bg:#F6F5FB; --surface:#FFFFFF; --surface-2:#FBFAFF;
+    --ink:#1B1830; --muted:#6B6684; --line:#E7E4F2;
+    --accent:#604AEA; --accent-soft:#EDEAFC; --on-accent:#FFFFFF;
+    --green:#64EF9B; --green-ink:#0C7A45;
+    --shadow:0 1px 2px rgba(27,24,48,.06),0 12px 32px -12px rgba(96,74,234,.18);
+    --radius:18px;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#121019; --surface:#1D1927; --surface-2:#232032;
+      --ink:#F1EFFA; --muted:#A7A1BE; --line:#2F2A42;
+      --accent:#8E7CFF; --accent-soft:#241F3A; --on-accent:#151221;
+      --green:#64EF9B; --green-ink:#64EF9B;
+      --shadow:0 1px 2px rgba(0,0,0,.4),0 18px 40px -16px rgba(0,0,0,.6);
+    }
+  }
+  :root[data-theme="light"]{
+    --bg:#F6F5FB; --surface:#FFFFFF; --surface-2:#FBFAFF;
+    --ink:#1B1830; --muted:#6B6684; --line:#E7E4F2;
+    --accent:#604AEA; --accent-soft:#EDEAFC; --on-accent:#FFFFFF;
+    --green:#64EF9B; --green-ink:#0C7A45;
+    --shadow:0 1px 2px rgba(27,24,48,.06),0 12px 32px -12px rgba(96,74,234,.18);
+  }
+  :root[data-theme="dark"]{
+    --bg:#121019; --surface:#1D1927; --surface-2:#232032;
+    --ink:#F1EFFA; --muted:#A7A1BE; --line:#2F2A42;
+    --accent:#8E7CFF; --accent-soft:#241F3A; --on-accent:#151221;
+    --green:#64EF9B; --green-ink:#64EF9B;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 18px 40px -16px rgba(0,0,0,.6);
+  }
+
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    line-height:1.55;-webkit-font-smoothing:antialiased;
+    padding:clamp(16px,4vw,48px) 16px;
+    display:flex;justify-content:center;
+  }
+  .wrap{width:100%;max-width:660px}
+
+  .brand{display:flex;align-items:center;gap:10px;margin-bottom:18px;color:var(--muted);
+    font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
+  .brand .dot{width:26px;height:26px;border-radius:8px;
+    background:linear-gradient(135deg,var(--accent),var(--green));flex:none}
+
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);overflow:hidden}
+  .pad{padding:clamp(22px,4.5vw,40px)}
+
+  h1{font-size:clamp(28px,6vw,40px);line-height:1.05;letter-spacing:-.02em;margin:.1em 0 .35em;
+    text-wrap:balance;font-weight:800}
+  h2{font-size:20px;letter-spacing:-.01em;margin:0 0 8px;font-weight:800}
+  p{margin:0 0 14px}
+  .lead{color:var(--muted);font-size:16px}
+  .fine{color:var(--muted);font-size:13.5px}
+
+  /* progress */
+  .top{padding:16px clamp(22px,4.5vw,40px);border-bottom:1px solid var(--line);
+    display:flex;align-items:center;gap:14px;background:var(--surface-2)}
+  .track{flex:1;height:7px;border-radius:99px;background:var(--line);overflow:hidden}
+  .fill{height:100%;width:0;border-radius:99px;
+    background:linear-gradient(90deg,var(--accent),var(--green));transition:width .35s ease}
+  .count{font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap;
+    font-variant-numeric:tabular-nums;letter-spacing:.02em}
+
+  /* inputs */
+  label.field{display:block;font-size:13px;font-weight:700;color:var(--muted);
+    letter-spacing:.04em;text-transform:uppercase;margin:0 0 8px}
+  input[type=text]{width:100%;padding:13px 15px;border-radius:12px;border:1px solid var(--line);
+    background:var(--surface-2);color:var(--ink);font-size:16px;font-family:inherit}
+  input[type=text]:focus{outline:none;border-color:var(--accent);
+    box-shadow:0 0 0 4px var(--accent-soft)}
+
+  /* buttons */
+  .btn{appearance:none;border:0;cursor:pointer;font-family:inherit;font-weight:800;
+    font-size:16px;padding:14px 22px;border-radius:12px;background:var(--accent);
+    color:var(--on-accent);transition:transform .12s ease,filter .12s ease}
+  .btn:hover{filter:brightness(1.06)}
+  .btn:active{transform:translateY(1px)}
+  .btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
+  .btn.ghost:hover{color:var(--ink);border-color:var(--accent)}
+  .btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+  .qstem{font-size:clamp(20px,4.4vw,26px);font-weight:800;letter-spacing:-.01em;
+    line-height:1.25;margin:6px 0 22px;text-wrap:balance;min-height:1.5em}
+  .choices{display:flex;flex-direction:column;gap:12px}
+  .choice{display:flex;align-items:center;gap:16px;text-align:left;width:100%;
+    padding:16px 18px;border-radius:14px;border:1px solid var(--line);
+    background:var(--surface-2);color:var(--ink);cursor:pointer;font-family:inherit;
+    font-size:16.5px;line-height:1.35;transition:border-color .12s,background .12s,transform .12s}
+  .choice:hover{border-color:var(--accent);background:var(--accent-soft);transform:translateY(-1px)}
+  .choice:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .choice .key{flex:none;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;
+    font-weight:800;background:var(--surface);border:1px solid var(--line);color:var(--accent)}
+  .choice.sel{border-color:var(--accent);background:var(--accent-soft)}
+
+  .nav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:22px}
+
+  /* result */
+  .type-hero{text-align:center;padding:8px 0 4px}
+  .type-code{font-size:clamp(56px,16vw,92px);font-weight:800;letter-spacing:.06em;
+    line-height:1;background:linear-gradient(135deg,var(--accent),var(--green));
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .type-name{font-size:22px;font-weight:800;margin-top:2px}
+  .temper{display:inline-block;margin-top:12px;padding:7px 16px;border-radius:99px;
+    background:var(--accent-soft);color:var(--accent);font-weight:800;font-size:14px;
+    letter-spacing:.02em}
+
+  .axes{display:flex;flex-direction:column;gap:16px;margin:26px 0 4px}
+  .axis .axhead{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);
+    font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-bottom:7px}
+  .axrow{display:flex;align-items:center;gap:12px}
+  .pole{font-weight:800;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap;
+    min-width:58px;color:var(--muted)}
+  .pole.win{color:var(--ink)}
+  .pole.r{text-align:right}
+  .bar{flex:1;height:12px;border-radius:99px;background:var(--line);overflow:hidden;display:flex}
+  .bar span{height:100%;display:block}
+  .bar .l{background:var(--accent)}
+  .bar .rt{background:var(--green)}
+  .bar .dim{background:transparent}
+
+  .desc{margin-top:22px;padding:18px 20px;border-radius:14px;background:var(--surface-2);
+    border:1px solid var(--line)}
+  .desc h2{font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);
+    background:var(--ink);color:var(--bg);padding:11px 20px;border-radius:12px;font-weight:700;
+    font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:9}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  .hidden{display:none!important}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <div class="brand"><span class="dot"></span>Tipos Psicológicos de Jung</div>
+
+  <div class="card">
+    <!-- barra de progresso (só no quiz) -->
+    <div class="top hidden" id="top">
+      <div class="track"><div class="fill" id="fill"></div></div>
+      <div class="count" id="count">1 / 44</div>
+    </div>
+
+    <div class="pad">
+      <!-- TELA INICIAL -->
+      <section id="intro">
+        <h1>Descubra seu tipo psicológico</h1>
+        <p class="lead">São 44 situações do dia a dia. Em cada uma, escolha a opção que
+          mais combina com você — sem pensar demais, vá pela primeira reação. Ao final,
+          seu tipo de 4 letras aparece na hora, com o temperamento e a leitura de cada eixo.</p>
+        <div style="margin:22px 0 8px">
+          <label class="field" for="nome">Seu nome (opcional)</label>
+          <input type="text" id="nome" placeholder="Ex.: Ana" autocomplete="name">
+        </div>
+        <p class="fine">Leva cerca de 7 minutos. Não existe resposta certa ou errada, nem
+          tipo melhor — só jeitos diferentes de funcionar.</p>
+        <div class="nav">
+          <span></span>
+          <button class="btn" id="start">Começar &nbsp;→</button>
+        </div>
+      </section>
+
+      <!-- QUIZ -->
+      <section id="quiz" class="hidden">
+        <div class="fine" id="qtag">Pergunta 1 de 44</div>
+        <div class="qstem" id="stem"></div>
+        <div class="choices">
+          <button class="choice" id="cA"><span class="key">A</span><span id="tA"></span></button>
+          <button class="choice" id="cB"><span class="key">B</span><span id="tB"></span></button>
+        </div>
+        <div class="nav">
+          <button class="btn ghost" id="back">←&nbsp; Voltar</button>
+          <span class="fine">Dica: use as teclas <b>A</b> / <b>B</b></span>
+        </div>
+      </section>
+
+      <!-- RESULTADO -->
+      <section id="result" class="hidden">
+        <div class="type-hero">
+          <div class="fine" id="rgreet">Seu resultado</div>
+          <div class="type-code" id="code">----</div>
+          <div class="type-name" id="tname"></div>
+          <div class="temper" id="temper"></div>
+        </div>
+
+        <div class="axes" id="axes"></div>
+
+        <div class="desc">
+          <h2>O que isso quer dizer</h2>
+          <p id="rdesc" style="margin:0"></p>
+        </div>
+
+        <div class="nav">
+          <button class="btn ghost" id="again">↺&nbsp; Refazer</button>
+          <button class="btn" id="copy">Copiar meu resultado</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <p class="fine" style="text-align:center;margin-top:16px">
+    Baseado nas 4 dicotomias junguianas (E/I · S/N · T/F · J/P). Ferramenta de autoconhecimento — não substitui avaliação profissional.
+  </p>
+</div>
+
+<div class="toast" id="toast">Resultado copiado ✓</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // Cada pergunta: enunciado + textos A/B + a letra que cada escolha soma.
+  // Gabarito extraído e validado contra a planilha (exemplo confere: ESFJ 10/8/6/7).
+  var Q = [
+    ["Eu prefiro ajudar a","quem precisa.","quem merece.","F","T"],
+    ["As crianças deveriam brincar mais com","o imaginário.","as sensações.","N","S"],
+    ["Em situações com pessoas novas, eu…","prefiro aguardar o melhor momento para falar.","tomo a iniciativa na conversa.","I","E"],
+    ["Em leituras, me atrai mais…","fatos, a realidade.","visões, a criatividade.","S","N"],
+    ["Sou mais para a…","espontaneidade.","prudência.","P","J"],
+    ["Em questões financeiras, prefiro…","arriscar e ganhar mais.","não arriscar e ganhar sempre.","P","J"],
+    ["Ao dar um feedback, normalmente…","sou franco e direto.","sou cuidadoso, tento não magoar.","T","F"],
+    ["Aprendo melhor quando…","penso e depois faço.","faço e depois penso.","I","E"],
+    ["Ao criticar a atitude de alguém, prefiro me referir aos…","fatos em si.","efeitos causados.","T","F"],
+    ["Ao elogiar alguém, prefiro destacar…","suas ações práticas.","seus valores e princípios.","T","F"],
+    ["Às vezes fico irritado se…","mudam os planos de última hora.","tentam me forçar a seguir um plano.","J","P"],
+    ["Ao viajar de ônibus, trem ou avião, eu…","gosto de chegar com antecedência e aguardar.","prefiro chegar mais próximo do horário.","J","P"],
+    ["Não me importo se…","tenho que improvisar.","tenho que seguir o que estava previsto.","P","J"],
+    ["Acho mais importante…","cumprir prazos e compromissos.","ter qualidade no momento presente.","J","P"],
+    ["Ao tomar decisões, prefiro…","a objetividade, ser justo.","as consequências, o efeito nas pessoas.","T","F"],
+    ["Na dúvida, prefiro…","ser firme e me manter.","ser flexível e me adaptar.","J","P"],
+    ["Dou mais valor a…","ideias.","fatos.","N","S"],
+    ["Associo mais com…","realidade.","criatividade.","S","N"],
+    ["Me identifico mais com…","reflexão.","participação.","I","E"],
+    ["Prefiro…","aprender de experiências passadas.","imaginar experiências futuras.","S","N"],
+    ["Me interessa mais…","lógica, materialidade.","princípios, espiritualidade.","T","F"],
+    ["Prefiro…","ser atencioso.","ser justo.","F","T"],
+    ["Me sinto mais atraído por…","entender.","imaginar.","S","N"],
+    ["Em um confronto, prefiro…","gastar energia para chegar mais rápido ao objetivo.","poupar energia sendo mais preciso.","E","I"],
+    ["Me identifico mais com…","rotinas e padrões consagrados.","inovação e imaginação.","S","N"],
+    ["Eu me orgulho mais de…","meu senso de justiça.","minha capacidade de me colocar no lugar do outro.","T","F"],
+    ["Ao trabalhar em grupo, prefiro um clima…","silencioso e profundo.","agitado e expansivo.","I","E"],
+    ["Em uma viagem de férias, eu…","crio situações de aproximação com outras pessoas.","espero que os outros se aproximem, se quiserem.","E","I"],
+    ["Ao sair para comprar algo…","normalmente sei o que quero, não compro por impulso.","tenho uma ideia, mas às vezes compro por impulso.","I","E"],
+    ["Eu prefiro…","a organização, sendo metódico.","a flexibilidade, aproveitando as oportunidades.","J","P"],
+    ["Ao continuar algo já iniciado por alguém, prefiro…","aproveitar o que já foi feito.","partir do zero, fazer do meu jeito.","S","N"],
+    ["Ao conversar com amigos, normalmente eu…","ouço mais do que falo.","falo mais do que ouço.","I","E"],
+    ["Assistindo a um filme de ação, normalmente…","me dá vontade de usar minha energia.","me dá vontade de repor minhas energias.","E","I"],
+    ["Eu acredito mais…","na disciplina e na ordem.","no afeto e na inspiração.","T","F"],
+    ["Prefiro olhar para…","o que já deu certo e seguir.","o que posso fazer de diferente.","S","N"],
+    ["O hoje é o resultado…","do que eu planejei antes.","do que eu percebo no aqui e agora.","J","P"],
+    ["Identifico-me mais com…","a amplitude.","a profundidade.","E","I"],
+    ["Me guio mais pela…","visão.","razão.","N","S"],
+    ["Prefiro…","auxiliar.","provocar.","F","T"],
+    ["Prefiro…","alinhar e confiar.","questionar para descobrir.","J","P"],
+    ["Me identifico mais com…","o interior.","o exterior.","I","E"],
+    ["Prefiro…","visualizar e planejar.","enxergar e experimentar.","N","S"],
+    ["Prefiro…","ser cuidadoso.","ser direto.","F","T"],
+    ["Prefiro…","abrir e explorar.","focar e concluir.","P","J"]
+  ];
+
+  var AX = [
+    {key:"EI", left:"E", right:"I", title:"Como usamos a energia",
+     lname:"Extroversão", rname:"Introversão"},
+    {key:"SN", left:"S", right:"N", title:"Como percebemos o mundo",
+     lname:"Sensação", rname:"Intuição"},
+    {key:"TF", left:"T", right:"F", title:"Como decidimos",
+     lname:"Pensamento", rname:"Sentimento"},
+    {key:"JP", left:"J", right:"P", title:"Nosso estilo de vida",
+     lname:"Julgamento", rname:"Percepção"}
+  ];
+
+  var TYPES = {
+    ISTJ:["Inspetor","Prático, responsável e confiável. Cumpre o que promete, valoriza regras claras e faz as coisas do jeito certo, com método e discrição."],
+    ISFJ:["Protetor","Dedicado e atento às necessidades dos outros. Gosta de cuidar, manter a harmonia e sustentar o que funciona, com lealdade e constância."],
+    INFJ:["Conselheiro","Idealista reservado, guiado por valores e por uma visão de futuro. Busca sentido e quer contribuir para o crescimento das pessoas."],
+    INTJ:["Estrategista","Analítico e independente. Enxerga padrões, planeja no longo prazo e persegue a solução mais lógica com determinação."],
+    ISTP:["Artífice","Observador e mão na massa. Resolve problemas concretos com calma e lógica, aprende testando e valoriza a liberdade de ação."],
+    ISFP:["Artista","Sensível e discreto. Vive o presente, guia-se por valores pessoais e expressa o que sente mais pela ação do que pelas palavras."],
+    INFP:["Mediador","Idealista e empático. Movido por valores profundos, busca autenticidade e um mundo mais coerente com o que acredita."],
+    INTP:["Pensador","Curioso e analítico. Adora entender como as coisas funcionam, questiona premissas e busca precisão e coerência nas ideias."],
+    ESTP:["Realizador","Enérgico e direto. Resolve na prática, gosta de ação e de resultado imediato, e se adapta rápido ao que aparece."],
+    ESFP:["Animador","Espontâneo e caloroso. Traz energia ao ambiente, vive o momento e gosta de estar entre pessoas, com leveza e entusiasmo."],
+    ENFP:["Inspirador","Entusiasta e criativo. Enxerga possibilidades por toda parte, conecta pessoas e ideias e se anima com o novo."],
+    ENTP:["Inovador","Ágil e questionador. Gosta de debater, gerar ideias e desafiar o status quo em busca de soluções melhores."],
+    ESTJ:["Supervisor","Organizado e objetivo. Coloca ordem, define processos e conduz as pessoas para entregar com eficiência o combinado."],
+    ESFJ:["Anfitrião","Atencioso e cooperativo. Cuida das pessoas, mantém o grupo unido e se dedica a fazer todos se sentirem bem."],
+    ENFJ:["Mentor","Comunicativo e inspirador. Percebe o potencial dos outros, motiva e conduz times em torno de um propósito comum."],
+    ENTJ:["Comandante","Decidido e estratégico. Assume a liderança, organiza recursos e mobiliza as pessoas para alcançar objetivos ambiciosos."]
+  };
+
+  function temperamento(t){
+    if(t.indexOf("N")>-1 && t.indexOf("F")>-1) return "Idealista · Catalizador";
+    if(t.indexOf("N")>-1 && t.indexOf("T")>-1) return "Racional · Pensador";
+    if(t.indexOf("S")>-1 && t.indexOf("J")>-1) return "Guardião · Estabilizador";
+    return "Artesão · Improvisador"; // S + P
+  }
+
+  // estado
+  var i = 0, ans = new Array(Q.length).fill(null), nome = "";
+  var $ = function(id){return document.getElementById(id);};
+
+  function show(id){
+    ["intro","quiz","result"].forEach(function(s){ $(s).classList.toggle("hidden", s!==id); });
+    $("top").classList.toggle("hidden", id!=="quiz");
+  }
+
+  function render(){
+    var q = Q[i];
+    $("qtag").textContent = "Pergunta " + (i+1) + " de " + Q.length;
+    $("stem").textContent = q[0];
+    $("tA").textContent = q[1];
+    $("tB").textContent = q[2];
+    $("cA").classList.toggle("sel", ans[i]==="A");
+    $("cB").classList.toggle("sel", ans[i]==="B");
+    $("fill").style.width = ((i)/Q.length*100) + "%";
+    $("count").textContent = (i+1) + " / " + Q.length;
+    $("back").style.visibility = i===0 ? "hidden" : "visible";
+  }
+
+  function choose(opt){
+    ans[i] = opt;
+    if(i < Q.length-1){ i++; render(); }
+    else finish();
+  }
+
+  function finish(){
+    var c = {E:0,I:0,S:0,N:0,T:0,F:0,J:0,P:0};
+    for(var k=0;k<Q.length;k++){
+      var pick = ans[k]==="A" ? Q[k][3] : Q[k][4];
+      c[pick]++;
+    }
+    var type = AX.map(function(a){ return c[a.left] >= c[a.right] ? a.left : a.right; }).join("");
+    var info = TYPES[type] || ["",""];
+
+    $("code").textContent = type;
+    $("tname").textContent = info[0];
+    $("temper").textContent = temperamento(type);
+    $("rgreet").textContent = nome ? (nome + ", seu resultado é") : "Seu resultado";
+    $("rdesc").textContent = info[1];
+
+    var box = $("axes"); box.innerHTML = "";
+    AX.forEach(function(a){
+      var lw = c[a.left], rw = c[a.right], tot = lw+rw;
+      var win = lw>=rw ? "l" : "r";
+      var lp = Math.round(lw/tot*100), rp = 100-lp;
+      var el = document.createElement("div");
+      el.className = "axis";
+      el.innerHTML =
+        '<div class="axhead"><span>'+a.title+'</span></div>'+
+        '<div class="axrow">'+
+          '<span class="pole '+(win==="l"?"win":"")+'">'+a.left+' · '+lw+'</span>'+
+          '<span class="bar">'+
+            '<span class="'+(win==="l"?"l":"dim")+'" style="width:'+lp+'%"></span>'+
+            '<span class="'+(win==="r"?"rt":"dim")+'" style="width:'+rp+'%"></span>'+
+          '</span>'+
+          '<span class="pole r '+(win==="r"?"win":"")+'">'+rw+' · '+a.right+'</span>'+
+        '</div>'+
+        '<div class="axhead"><span>'+a.lname+'</span><span>'+a.rname+'</span></div>';
+      box.appendChild(el);
+    });
+
+    window._resultado = {type:type, nome:nome, nick:info[0], temper:temperamento(type), c:c};
+    show("result");
+  }
+
+  function copiar(){
+    var r = window._resultado; if(!r) return;
+    var L = AX.map(function(a){
+      var w = r.c[a.left]>=r.c[a.right] ? a.lname : a.rname;
+      return "• "+a.title+": "+w+" ("+a.left+" "+r.c[a.left]+" × "+r.c[a.right]+" "+a.right+")";
+    }).join("\n");
+    var txt = "Tipos Psicológicos de Jung — Resultado\n"+
+      (r.nome?("Nome: "+r.nome+"\n"):"")+
+      "Tipo: "+r.type+" ("+r.nick+")\n"+
+      "Temperamento: "+r.temper+"\n\n"+L;
+    var done = function(){ var t=$("toast"); t.classList.add("show"); setTimeout(function(){t.classList.remove("show");},1800); };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(done, function(){ fallback(txt); done(); });
+    } else { fallback(txt); done(); }
+  }
+  function fallback(txt){
+    var ta=document.createElement("textarea"); ta.value=txt; document.body.appendChild(ta);
+    ta.select(); try{document.execCommand("copy");}catch(e){} document.body.removeChild(ta);
+  }
+
+  function reset(){ i=0; ans=new Array(Q.length).fill(null); show("intro"); }
+
+  // eventos
+  $("start").addEventListener("click", function(){
+    nome = $("nome").value.trim();
+    i=0; ans=new Array(Q.length).fill(null);
+    show("quiz"); render();
+  });
+  $("cA").addEventListener("click", function(){ choose("A"); });
+  $("cB").addEventListener("click", function(){ choose("B"); });
+  $("back").addEventListener("click", function(){ if(i>0){ i--; render(); } });
+  $("again").addEventListener("click", reset);
+  $("copy").addEventListener("click", copiar);
+
+  document.addEventListener("keydown", function(e){
+    if($("quiz").classList.contains("hidden")) return;
+    var k = e.key.toLowerCase();
+    if(k==="a"||k==="1"){ choose("A"); }
+    else if(k==="b"||k==="2"){ choose("B"); }
+    else if(k==="backspace"){ e.preventDefault(); if(i>0){ i--; render(); } }
+  });
+
+  show("intro");
+})();
+</script>
+</body>
+</html>
