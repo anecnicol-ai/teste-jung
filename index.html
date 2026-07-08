@@ -141,6 +141,13 @@
     font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:9}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
+  .envio{margin-top:16px;text-align:center;font-size:13.5px;font-weight:600;min-height:1.2em}
+  .envio.ok{color:var(--green-ink)}
+  .envio.erro{color:#c2410c}
+  @media (prefers-color-scheme:dark){.envio.erro{color:#fca5a5}}
+  :root[data-theme="dark"] .envio.erro{color:#fca5a5}
+  :root[data-theme="light"] .envio.erro{color:#c2410c}
+
   .hidden{display:none!important}
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -163,8 +170,8 @@
           mais combina com você — sem pensar demais, vá pela primeira reação. Ao final,
           seu tipo de 4 letras aparece na hora, com o temperamento e a leitura de cada eixo.</p>
         <div style="margin:22px 0 8px">
-          <label class="field" for="nome">Seu nome (opcional)</label>
-          <input type="text" id="nome" placeholder="Ex.: Ana" autocomplete="name">
+          <label class="field" for="nome">Seu nome (para a gestão identificar seu resultado)</label>
+          <input type="text" id="nome" placeholder="Ex.: Ana Caroline" autocomplete="name">
         </div>
         <p class="fine">Leva cerca de 7 minutos. Não existe resposta certa ou errada, nem
           tipo melhor — só jeitos diferentes de funcionar.</p>
@@ -204,6 +211,8 @@
           <p id="rdesc" style="margin:0"></p>
         </div>
 
+        <div class="envio" id="envio"></div>
+
         <div class="nav">
           <button class="btn ghost" id="again">↺&nbsp; Refazer</button>
           <button class="btn" id="copy">Copiar meu resultado</button>
@@ -222,6 +231,12 @@
 <script>
 (function(){
   "use strict";
+
+  // Caixa de entrada no painel da gestão (Supabase). A chave abaixo é a chave
+  // PUBLICÁVEL (anon) — feita para o navegador; só permite INSERIR nesta tabela
+  // (não lê nem altera nada). O painel /equipe lê e a gestão aplica cada entrada.
+  var SB_URL = "https://rmkumsjyudguzusaziar.supabase.co";
+  var SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJta3Vtc2p5dWRndXp1c2F6aWFyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg3Nzc4NjUsImV4cCI6MjA5NDM1Mzg2NX0.OLqElRGkj5D6LTnPihdmodP4KEuortpArgt4mGxjq3s";
 
   // Cada pergunta: enunciado + textos A/B + a letra que cada escolha soma.
   // Gabarito extraído e validado contra a planilha (exemplo confere: ESFJ 10/8/6/7).
@@ -375,6 +390,33 @@
 
     window._resultado = {type:type, nome:nome, nick:info[0], temper:temperamento(type), c:c};
     show("result");
+    enviarAoPainel(nome, type);
+  }
+
+  // Envia {nome, tipo} para a caixa de entrada do painel (best-effort).
+  function enviarAoPainel(nome, tipo){
+    var el = $("envio");
+    el.className = "envio";
+    el.textContent = "Enviando ao painel da gestão…";
+    fetch(SB_URL + "/rest/v1/respostas_jung", {
+      method: "POST",
+      headers: {
+        "apikey": SB_KEY,
+        "Authorization": "Bearer " + SB_KEY,
+        "Content-Type": "application/json",
+        "Prefer": "return=minimal",
+      },
+      body: JSON.stringify({ nome: (nome || "").trim() || null, tipo: tipo }),
+    })
+      .then(function(r){
+        if(!r.ok) throw new Error("HTTP " + r.status);
+        el.className = "envio ok";
+        el.textContent = "Resultado enviado à gestão ✓";
+      })
+      .catch(function(){
+        el.className = "envio erro";
+        el.textContent = "Não consegui enviar automaticamente — clique em “Copiar meu resultado” e mande no Teams.";
+      });
   }
 
   function copiar(){
