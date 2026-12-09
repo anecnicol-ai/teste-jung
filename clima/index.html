@@ -20,7 +20,6 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline
 .bloco{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:500;margin:22px 0 8px}
 .item{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px}
 .item.falta{border-color:#c42b3f}
-textarea.falta{border-color:#c42b3f;border-width:2px}
 .txt{font-weight:500;margin-bottom:10px}
 .opcoes{display:flex;gap:6px}
 .opcoes input{position:absolute;opacity:0;pointer-events:none}
@@ -76,7 +75,7 @@ textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
       <div class="legenda"><span>0 · nada provável</span><span>10 · com certeza</span></div>
     </div>
     <div class="item">
-      <label class="txt" for="acao" style="display:block">Se você pudesse escolher uma única ação para 2027, qual seria?</label>
+      <label class="txt" for="acao" style="display:block">Se você pudesse escolher uma única ação para 2027, qual seria? <span class="nota">(opcional)</span></label>
       <textarea id="acao" maxlength="2000"></textarea>
     </div>
 
@@ -120,7 +119,7 @@ BLOCOS.forEach(([bid,bnome,perguntas])=>{
     cont.appendChild(d);
   });
   const s=document.createElement("div"); s.className="item";
-  s.innerHTML=`<label class="txt" for="sug-${bid}" style="display:block">O que você mudaria em ${bnome.toLowerCase()}?</label><textarea id="sug-${bid}" maxlength="2000"></textarea>`;
+  s.innerHTML=`<label class="txt" for="sug-${bid}" style="display:block">O que você mudaria em ${bnome.toLowerCase()}? <span class="nota">(opcional)</span></label><textarea id="sug-${bid}" maxlength="2000"></textarea>`;
   cont.appendChild(s);
 });
 $("enps").innerHTML = radios("enps",[0,1,2,3,4,5,6,7,8,9,10]);
@@ -134,18 +133,15 @@ $("enviar").addEventListener("click", async ()=>{
   let falta=null;
   const t=marcado("time"); $("item-time").classList.toggle("falta",!t); if(!t) falta="item-time";
   const notas={};
-  const sugestoes={};
-  BLOCOS.forEach(([bid,,perguntas])=>{
-    perguntas.forEach(([id])=>{
-      const r=marcado("q-"+id); $("item-"+id).classList.toggle("falta",!r);
-      if(r) notas[id]=+r.value; else if(!falta) falta="item-"+id;
-    });
-    const v=$("sug-"+bid).value.trim(); $("sug-"+bid).classList.toggle("falta",!v);
-    if(v) sugestoes[bid]=v; else if(!falta) falta="sug-"+bid;
-  });
+  BLOCOS.forEach(([,,perguntas])=>perguntas.forEach(([id])=>{
+    const r=marcado("q-"+id); $("item-"+id).classList.toggle("falta",!r);
+    if(r) notas[id]=+r.value; else if(!falta) falta="item-"+id;
+  }));
   const e=marcado("enps"); $("item-enps").classList.toggle("falta",!e); if(!e&&!falta) falta="item-enps";
-  const acao=$("acao").value.trim(); $("acao").classList.toggle("falta",!acao); if(!acao&&!falta) falta="acao";
   if(falta){ msg.className="msg erro"; msg.textContent="Faltam respostas nos itens marcados em vermelho."; $(falta).scrollIntoView({behavior:"smooth",block:"center"}); return; }
+  const sugestoes={};
+  BLOCOS.forEach(([bid])=>{ const v=$("sug-"+bid).value.trim(); if(v) sugestoes[bid]=v; });
+  const acao=$("acao").value.trim()||null;
   $("enviar").disabled=true; msg.textContent="Enviando…";
   try{
     const r=await fetch(SUPABASE_URL+"/rest/v1/respostas_clima",{method:"POST",
