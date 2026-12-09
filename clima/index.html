@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pesquisa de Clima · Suporte Attus</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#f6f5fa;--panel:#fff;--fg:#212121;--muted:#615e70;--line:#e2dff0;--accent:#604aea;--accent-soft:#e9e5fd;--verde:#64ef9b;--ok:#1f8a52}
+@media (prefers-color-scheme:dark){:root{--bg:#15131d;--panel:#1e1b2a;--fg:#ecebf4;--muted:#aaa6bd;--line:#343048;--accent:#9a88ff;--accent-soft:#2c2750;--ok:#6fdc9f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 "Roboto",system-ui,sans-serif}
+.wrap{max-width:820px;margin:0 auto;padding:28px 16px 64px}
+h1{font-size:1.7rem;line-height:1.2;margin:0 0 6px}
+.sub{color:var(--muted);margin:0 0 22px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px}
+.barra{height:4px;background:linear-gradient(90deg,var(--accent),var(--verde));border-radius:4px;margin-bottom:22px}
+input[type=text]{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
+input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.bloco{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:500;margin:22px 0 8px}
+.item{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.item.falta{border-color:#c42b3f}
+.txt{font-weight:500;margin-bottom:10px}
+.opcoes{display:flex;gap:6px}
+.opcoes input{position:absolute;opacity:0;pointer-events:none}
+.opcoes label{flex:1;text-align:center;padding:7px 0;border:1px solid var(--line);border-radius:8px;cursor:pointer;background:var(--bg);font-weight:500}
+.opcoes input:checked+label{background:var(--accent);border-color:var(--accent);color:#fff}
+.opcoes input:focus-visible+label{outline:2px solid var(--accent);outline-offset:2px}
+button.enviar{font:inherit;font-weight:700;background:var(--accent);color:#fff;border:0;border-radius:10px;padding:12px 26px;cursor:pointer}
+button.enviar:disabled{opacity:.55;cursor:not-allowed}
+.msg{margin-top:12px;font-size:14px}
+.msg.erro{color:#c42b3f}
+.tag{display:inline-block;padding:1px 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:500;font-size:12.5px;white-space:nowrap}
+.ok{color:var(--ok);font-weight:500}
+.nota{font-size:13px;color:var(--muted)}
+[hidden]{display:none!important}
+</style>
+<style>
+.times{display:flex;flex-wrap:wrap;gap:8px}
+.times input{position:absolute;opacity:0;pointer-events:none}
+.times label{padding:10px 16px;border:1px solid var(--line);border-radius:999px;cursor:pointer;background:var(--bg);font-weight:500}
+.times input:checked+label{background:var(--accent);border-color:var(--accent);color:#fff}
+.times input:focus-visible+label{outline:2px solid var(--accent);outline-offset:2px}
+.opcoes.enps label{padding:7px 0;font-size:14px}
+.legenda{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:4px}
+textarea{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);resize:vertical;min-height:72px}
+textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.aviso{background:var(--accent-soft);border-radius:12px;padding:14px 16px;font-size:15px;margin-bottom:16px}
+.campo{display:block;font-weight:500;margin-bottom:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="barra"></div>
+  <h1>Pesquisa de Clima</h1>
+  <p class="sub">Suporte Attus · ciclo 2026-2 · leva uns 7 minutos</p>
+
+  <div id="ja" hidden class="card"><h2 style="margin-top:0">Você já respondeu este ciclo neste navegador.</h2><p style="margin-bottom:0">Obrigado! Se outra pessoa usa este computador e ainda não respondeu, <a href="#" id="liberar">clique aqui para abrir um formulário em branco</a>.</p></div>
+
+  <div id="form">
+    <div class="aviso"><strong>A pesquisa é anônima.</strong> Não pedimos nome nem e-mail e não guardamos a data exata do envio. O resultado de um time só aparece quando ele tiver pelo menos 5 respostas. Suas respostas ajudam a montar os OKRs de 2027: seja sincero(a).</div>
+
+    <div class="card" id="item-time">
+      <span class="campo" id="rot-time">Em qual time você atua?</span>
+      <div class="times" role="radiogroup" aria-labelledby="rot-time" id="times"></div>
+    </div>
+
+    <div class="card"><p style="margin:0">Para cada afirmação, dê uma nota de <strong>1</strong> (discordo totalmente) a <strong>5</strong> (concordo totalmente).</p></div>
+    <div id="blocos"></div>
+
+    <div class="bloco">Fechamento</div>
+    <div class="item" id="item-enps">
+      <div class="txt" id="rot-enps">De 0 a 10, quanto você recomendaria a Attus como lugar para trabalhar?</div>
+      <div class="opcoes enps" role="radiogroup" aria-labelledby="rot-enps" id="enps"></div>
+      <div class="legenda"><span>0 · nada provável</span><span>10 · com certeza</span></div>
+    </div>
+    <div class="item">
+      <label class="txt" for="acao" style="display:block">Se você pudesse escolher uma única ação para 2027, qual seria? <span class="nota">(opcional)</span></label>
+      <textarea id="acao" maxlength="2000"></textarea>
+    </div>
+
+    <button class="enviar" id="enviar" type="button">Enviar respostas</button>
+    <div class="msg" id="msg" role="status"></div>
+  </div>
+
+  <div id="fim" hidden class="card"><h2 style="margin-top:0">Enviado. Obrigado!</h2><p style="margin-bottom:0">Suas respostas entram no resultado da equipe sem identificar você. Os principais pontos voltam para o time junto com os OKRs de 2027.</p></div>
+</div>
+
+<script>
+const SUPABASE_URL = "https://rmkumsjyudguzusaziar.supabase.co";
+const SUPABASE_KEY = "sb_publishable_iBcnrdtsvv0Uj4SDTdJ7qQ_S3VFzovo"; // chave publishable (anon): só consegue INSERT nesta tabela
+const CICLO = "2026-2";
+const CHAVE_ENVIADO = "clima-enviado-" + CICLO;
+// Mesmo catálogo de src/lib/pesquisa-clima.ts do painel: os ids são a chave das notas.
+const TIMES = [["pgesp","PGE-SP"],["regionais","Regionais"],["requisitorios","Requisitórios"],["n2","N2"],["cx","CX"],["outro","Outro / prefiro não dizer"]];
+const BLOCOS = [
+  ["gestao","Gestão e liderança",[["g1","Recebo retorno claro sobre o meu trabalho."],["g2","Sei quais são as prioridades do time."],["g3","Me sinto à vontade para levar problemas e discordar."],["g4","As decisões da gestão são explicadas."]]],
+  ["capacitacao","Capacitação",[["c1","Tenho o conhecimento de produto que preciso para resolver os chamados."],["c2","Os treinamentos que recebi foram úteis no dia a dia."],["c3","Encontro a informação de que preciso na Central de Ajuda e nos artigos."],["c4","Vejo um caminho para crescer aqui."]]],
+  ["processos","Processos",[["p1","O fluxo de escalonamento para N2, Engenharia e Serviços funciona."],["p2","Tenho autonomia e permissões para resolver sem depender de outros."],["p3","As outras equipes dão retorno num prazo que me permite atender o cliente."],["p4","Os indicadores que me cobram são justos e claros."]]],
+  ["ferramentas","Ferramentas",[["f1","O Zendesk e as ferramentas de apoio (copiloto, painel) me ajudam mais do que atrapalham."],["f2","Perco pouco tempo com retrabalho e tarefas manuais."]]],
+  ["ambiente","Ambiente e carga",[["a1","A minha carga de trabalho é sustentável."],["a2","Existe colaboração dentro do meu time."],["a3","Me sinto reconhecido(a)."]]]
+];
+
+const $ = (id)=>document.getElementById(id);
+function radios(nome, valores, rotulos){
+  return valores.map((v,i)=>`<input type="radio" name="${nome}" id="${nome}-${v}" value="${v}"><label for="${nome}-${v}">${rotulos? "" : v}</label>`).join("");
+}
+// Times (rótulo por textContent: nada de texto em innerHTML)
+$("times").innerHTML = radios("time", TIMES.map(t=>t[0]), true);
+TIMES.forEach(([id,nome])=>{ $("time-"+id).nextElementSibling.textContent = nome; });
+
+const cont=$("blocos");
+BLOCOS.forEach(([bid,bnome,perguntas])=>{
+  const b=document.createElement("div"); b.className="bloco"; b.textContent=bnome; cont.appendChild(b);
+  perguntas.forEach(([id,txt])=>{
+    const d=document.createElement("div"); d.className="item"; d.id="item-"+id;
+    d.innerHTML=`<div class="txt" id="rot-${id}"></div><div class="opcoes" role="radiogroup" aria-labelledby="rot-${id}">${radios("q-"+id,[1,2,3,4,5])}</div>`;
+    d.querySelector(".txt").textContent=txt;
+    cont.appendChild(d);
+  });
+  const s=document.createElement("div"); s.className="item";
+  s.innerHTML=`<label class="txt" for="sug-${bid}" style="display:block">O que você mudaria em ${bnome.toLowerCase()}? <span class="nota">(opcional)</span></label><textarea id="sug-${bid}" maxlength="2000"></textarea>`;
+  cont.appendChild(s);
+});
+$("enps").innerHTML = radios("enps",[0,1,2,3,4,5,6,7,8,9,10]);
+
+const marcado = (nome)=>document.querySelector(`input[name="${nome}"]:checked`);
+if (localStorage.getItem(CHAVE_ENVIADO)) { $("form").hidden=true; $("ja").hidden=false; }
+$("liberar").addEventListener("click",(e)=>{ e.preventDefault(); localStorage.removeItem(CHAVE_ENVIADO); $("ja").hidden=true; $("form").hidden=false; });
+
+$("enviar").addEventListener("click", async ()=>{
+  const msg=$("msg"); msg.className="msg"; msg.textContent="";
+  let falta=null;
+  const t=marcado("time"); $("item-time").classList.toggle("falta",!t); if(!t) falta="item-time";
+  const notas={};
+  BLOCOS.forEach(([,,perguntas])=>perguntas.forEach(([id])=>{
+    const r=marcado("q-"+id); $("item-"+id).classList.toggle("falta",!r);
+    if(r) notas[id]=+r.value; else if(!falta) falta="item-"+id;
+  }));
+  const e=marcado("enps"); $("item-enps").classList.toggle("falta",!e); if(!e&&!falta) falta="item-enps";
+  if(falta){ msg.className="msg erro"; msg.textContent="Faltam respostas nos itens marcados em vermelho."; $(falta).scrollIntoView({behavior:"smooth",block:"center"}); return; }
+  const sugestoes={};
+  BLOCOS.forEach(([bid])=>{ const v=$("sug-"+bid).value.trim(); if(v) sugestoes[bid]=v; });
+  const acao=$("acao").value.trim()||null;
+  $("enviar").disabled=true; msg.textContent="Enviando…";
+  try{
+    const r=await fetch(SUPABASE_URL+"/rest/v1/respostas_clima",{method:"POST",
+      headers:{"Content-Type":"application/json",apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY,Prefer:"return=minimal"},
+      body:JSON.stringify({ciclo:CICLO,time:t.value,notas,enps:+e.value,sugestoes,acao})});
+    if(!r.ok) throw new Error("HTTP "+r.status);
+  }catch(err){ $("enviar").disabled=false; msg.className="msg erro"; msg.textContent="Não consegui enviar agora. Tente de novo em instantes ou avise a gerência."; return; }
+  localStorage.setItem(CHAVE_ENVIADO,"1");
+  $("form").hidden=true; $("fim").hidden=false; window.scrollTo({top:0,behavior:"smooth"});
+});
+</script>
+</body>
+</html>
